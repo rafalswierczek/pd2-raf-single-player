@@ -10,6 +10,8 @@ Loot filter is vanilla friendly. It's for people who don't like to use it but al
 ## General changes
 - Very high chance of dropping high runes
 - Higher chance of dropping Pandemonium Keys
+- Higher chance for dropped items to be Set (+20%), Unique (+30%) or Rare (+50%)
+- Less potions and junk from champions to ubers
 - All skills can be used in town
 - Experience is reworked. Max level is 150 and it's less painful to reach level 99. From level 100 you need the same amount of exp (same as from 99 to 100)
 - Mercenary inventory: 1 ring and 1 amulet
@@ -17,6 +19,7 @@ Loot filter is vanilla friendly. It's for people who don't like to use it but al
 - No starting items
 - 95% exp penalty on death!
 - More exp required at early levels
+- All monsters have 30% less chance to block
 - Sockets are possible in belts, boots, gloves, rings, and amulets
     - Sockets in rings and amulets work like in weapons (e.g., a ruby socket grants fire damage)
 - The Countess rune drop chance is increased and since HR are very common she is the best source of runes in the game. She can drop up to:
@@ -100,6 +103,9 @@ Loot filter is vanilla friendly. It's for people who don't like to use it but al
     - Flat pysical/magical damage reduction: (1 + lvl/3) <span style="color:red;">>></span> lvl
 
 ### Sorceress
+- **Static Field**
+    - dmg cap (N/NM/H): 55/70/85 > 0/33/50
+
 - **Inferno**
     - **Blaze:** +20% Fire Damage per Level <span style="color:red;">>></span> +30% Fire Damage per Level
     - **Fire Wall:** +20% Fire Damage per Level <span style="color:red;">>></span> +30% Fire Damage per Level
@@ -196,6 +202,10 @@ Loot filter is vanilla friendly. It's for people who don't like to use it but al
     - 1.13c
     - Duration: 1.13c + 300 seconds
 
+- **Whirlwind**
+    - Damage: 20% > 50%
+    - Damage/lvl: 5% > 10%
+
 ## Armor:
 - Increased armor rating of most elite items
 - Rebalanced str req of most elite items
@@ -240,8 +250,12 @@ Rule number 1: there is always not enough jewels and charms.
 #### Blackoak Shield
 - Added: +20 to all resistances
 
+#### Arachnid’s Mesh ####
+- FCR: +10% > +20%
 
 ## Runewords (weapons):
+#### Insight:
+- +15-25% crit chance > +30-50% crit chance
 #### Edge:
 - Reduces All Vendor Prices 15% > added
 #### Spirit:

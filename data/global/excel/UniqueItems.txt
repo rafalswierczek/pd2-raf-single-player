@@ -373,7 +373,7 @@ Sandstorm Trek	100	1		1		72	64	uvb	scarabshell boots			5	5000								ac%		140	17
 Marrowwalk	100	1		1		74	66	umb	boneweave boots			5	5000	dgry							ac%		170	200	move2		20	20	regen-stam		10	10	regen-mana		10	20	nofreeze		1	1	str		10	20	dex		17	17	oskill	Skeleton Mastery	1	2																	0
 Heaven's Light	100	1		1		69	61	7sc	mighty scepter			5	5000	cblu	cblu						dmg%		275	325	swing2		20	20	reduce-ac		33	33	light		3	3	demon-heal		15	20	crush		33	33	sock		2	3	pal		2	3													splash	358	100	1	0
 Merman's Speed	100	1		1		45	45	ulb	wyrrnhide boots			5	5000	lblu	lblu		mermansprockets				ac		50	100	move2		60	60	regen-mana		10	20	stam		50	100	stamdrain		50	50	cold-min		40	40	cold-max		80	80																					0
-Arachnid Mesh	100	1		1		87	80	ulc	spiderweb sash			5	5000	blac	blac						ac%		90	120	cast2		10	10	charged	Venom	31	3	allskills		1	1	slow		20	20	mana%		5	10																									0
+Arachnid Mesh	100	1		1		87	80	ulc	spiderweb sash			5	5000	blac	blac						ac%		90	120	cast2		20	20	charged	Venom	31	3	allskills		1	1	slow		20	20	mana%		5	10																									0
 Nosferatu's Coil	100	1		1		68	51	uvc	vampirefang belt			5	5000								str		10	15	mana-kill		2	2	slow		10	10	lifesteal		3	6	swing2		20	20	deadly		10	10																									0
 Metalgrid	100	1		2		85	81	amu	amulet			5	5000								thorns		750	1000	res-all		25	35	att		400	450	oskill	IronGolem	25	25	charged	Iron Maiden Proc	20	12	ac		300	350	oskill	golem mastery	20	20																					0
 Verdugo's Hearty Cord	100	1		1		71	63	umc	mithril coil			5	5000	blac	blac						ac%		90	140	vit		30	40	stam		100	120	balance2		10	10	red-dmg%		10	15	regen		10	13																									0

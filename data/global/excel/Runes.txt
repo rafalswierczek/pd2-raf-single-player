@@ -102,7 +102,7 @@ Runeword58	Hunger																																															0
 Runeword59	Ice	1		miss									AmnShaelJahLo	r11	r13	r31	r28			dmg%		140	210	aura	Holy Freeze	18	18	extra-cold		25	30	hit-skill	Frost Nova	20	32	levelup-skill	Blizzard	100	40	pierce-cold		20	20	gold%/lvl	25			0
 Runeword60	Infinity	1		pole	spea								BerMalBerIst	r30	r23	r30	r24			dmg%		255	325	move2		35	35	vit/lvl	4			aura	Conviction	12	12	hit-skill	Chain Lightning	25	20	pierce-ltng		40	50	oskill	Cyclone Armor	3	3	0
 Runeword61	Innocence	1		tors									GulLemZodHel	r25	r20	r33	r15			allskills		2	2	thorns		600	800	equipped-skill	Blade Shield SelfAura	8	12	ac%		200	275	crush		20	20	res-pois-len		50	50	ease		-10	-10	0
-Runeword62	Insight	1		pole	staf	spea							RalTirTalSol	r08	r03	r07	r12			dmg%		180	240	att%		180	250	mag%		23	23	crit-strike-chance		15	25	cast2		35	35	aura	Meditation	12	17	all-stats		10	20	0
+Runeword62	Insight	1		pole	staf	spea							RalTirTalSol	r08	r03	r07	r12			dmg%		180	240	att%		180	250	mag%		23	23	crit-strike-chance		30	50	cast2		35	35	aura	Meditation	12	17	all-stats		10	20	0
 Runeword63	Jealousy	1		ajav									LoGulThul	r28	r25	r10				oskill	Split Throw	12	12	dmg%		260	320	balance2		20	20	skilltab	1	2	2	lifesteal		5	5	pierce-pois		12	16					0
 Runeword64	Judgment																																															0
 Runeword67	Knight's Vigil																																															0
