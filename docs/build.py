@@ -27,6 +27,7 @@ import re
 import shutil
 import struct
 import sys
+import zlib
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -40,6 +41,47 @@ PLAIN_TEXT = {
     "fade": "hides in the shadows",
 }
 ETHEREAL_TEXT = "ethereal (cannot be repaired)"
+
+# Horadric Cube recipes of this mod. Copied by hand from readme.md ("Recipes"),
+# not read from CubeMain.txt - update both places together.
+RECIPE_NOTES = [
+    "Please use socket recipes after corrupting the item. Amount of items needed in the recipes is balanced!",
+    "If you feel like you have too many rare jewels, just reroll them, the same applies to charms.",
+    "Rule number 1: there is always not enough jewels and charms.",
+]
+# words in the recipe text that get a small picture in front (picture file name without .png)
+RECIPE_ICONS = [
+    ("jewel", "invjw1"), ("ring", "invrin1"), ("amulet", "invamu1"),
+    ("small charm", "invch1"), ("large charm", "invch2"), ("grand charm", "invch3"),
+    ("Perfect Amethyst", "invgsve"), ("Perfect Topaz", "invgsye"), ("Perfect Sapphire", "invgsbe"),
+    ("Perfect Ruby", "invgsre"), ("Perfect Emerald", "invgsge"), ("Perfect Diamond", "invgswe"),
+    ("Perfect Skull", "invskz"), ("Ist Rune", "invrist"),
+]
+RECIPES_SOCKETS = [
+    ("any socketed item + Ist Rune", "the same item without runes (runes are lost)"),
+    ("rare jewel + any weapon + [1-6] Perfect Amethyst", "[1-6] socketed same weapon"),
+    ("rare jewel + any armor + [1-4] Perfect Topaz", "[1-4] socketed same armor"),
+    ("rare jewel + any helm + [1-4] Perfect Sapphire", "[1-4] socketed same helm"),
+    ("rare jewel + any shield + [1-4] Perfect Ruby", "[1-4] socketed same shield"),
+    ("rare jewel + any boots + [1-4] Perfect Emerald", "[1-4] socketed same boots"),
+    ("rare jewel + any gloves + [1-4] Perfect Diamond", "[1-4] socketed same gloves"),
+    ("rare jewel + any belt + [1-2] Perfect Skull", "[1-2] socketed same belt"),
+    ("rare jewel + any ring + 1 rare jewel", "1 socketed same ring"),
+    ("rare jewel + any amulet + 1 rare jewel", "1 socketed same amulet"),
+]
+RECIPES_REROLL = [
+    ("10 rare jewel", "1 unique jewel (random Rainbow Facet)"),
+    ("3 magic jewel", "1 rare jewel"),
+    ("3 rare jewel", "1 rare jewel"),
+    ("3 rare ring", "1 rare ring"),
+    ("3 rare amulet", "1 rare amulet"),
+    ("5 magic small charms", "1 rare small charm"),
+    ("4 magic large charms", "1 rare large charm"),
+    ("3 magic grand charms", "1 rare grand charm"),
+    ("3 rare small charms", "1 rare small charm"),
+    ("3 rare large charms", "1 rare large charm"),
+    ("3 rare grand charms", "1 rare grand charm"),
+]
 
 PROBLEMS = {}          # category -> set of messages, printed at the end
 
@@ -642,6 +684,90 @@ class Pictures:
         return self.done[name]
 
 
+    def get_cutout(self, name):
+        """Same picture with the black background made see-through (saved as <name>_a.png)."""
+        name = (name or "").lower()
+        src = self.files.get(name)
+        if src is None:
+            if name:
+                problem("Picture file missing", f"{name}.png")
+            return ""
+        try:
+            width, height, pixels = png_read(src.read_bytes())
+        except ValueError as err:
+            problem("Picture kept with black background", f"{name}.png ({err})")
+            return self.get(name)
+        # only black that touches the edge is background; dark spots inside the item stay
+        todo = [(x, y) for x in range(width) for y in (0, height - 1)]
+        todo += [(x, y) for y in range(height) for x in (0, width - 1)]
+        while todo:
+            x, y = todo.pop()
+            at = (y * width + x) * 4
+            if 0 <= x < width and 0 <= y < height and pixels[at:at + 4] == b"\x00\x00\x00\xff":
+                pixels[at + 3] = 0
+                todo += [(x + 1, y), (x - 1, y), (x, y + 1), (x, y - 1)]
+        (OUT / "img").mkdir(exist_ok=True)
+        (OUT / "img" / f"{name}_a.png").write_bytes(png_write(width, height, pixels))
+        return f"img/{name}_a.png"
+
+
+def png_read(raw):
+    """Minimal PNG reader: 8-bit RGB or RGBA, not interlaced. Returns width, height, RGBA bytes."""
+    if raw[:8] != b"\x89PNG\r\n\x1a\n":
+        raise ValueError("not a PNG file")
+    at, data, head = 8, b"", None
+    while at < len(raw):
+        size, tag = struct.unpack_from(">I4s", raw, at)
+        body = raw[at + 8:at + 8 + size]
+        if tag == b"IHDR":
+            head = struct.unpack(">IIBBBBB", body)
+        elif tag == b"IDAT":
+            data += body
+        at += 12 + size
+    width, height, depth, colour, _comp, _filt, interlace = head
+    if depth != 8 or colour not in (2, 6) or interlace:
+        raise ValueError("unsupported PNG variant")
+    n = 4 if colour == 6 else 3
+    stride = width * n
+    flat = zlib.decompress(data)
+    out = bytearray()
+    prev = bytearray(stride)
+    for y in range(height):
+        kind = flat[y * (stride + 1)]
+        line = bytearray(flat[y * (stride + 1) + 1:(y + 1) * (stride + 1)])
+        for i in range(stride):
+            left = line[i - n] if i >= n else 0
+            up = prev[i]
+            up_left = prev[i - n] if i >= n else 0
+            if kind == 1:
+                line[i] = (line[i] + left) & 255
+            elif kind == 2:
+                line[i] = (line[i] + up) & 255
+            elif kind == 3:
+                line[i] = (line[i] + (left + up) // 2) & 255
+            elif kind == 4:
+                p = left + up - up_left
+                pa, pb, pc = abs(p - left), abs(p - up), abs(p - up_left)
+                best = left if pa <= pb and pa <= pc else up if pb <= pc else up_left
+                line[i] = (line[i] + best) & 255
+        prev = line
+        if n == 4:
+            out += line
+        else:
+            for i in range(0, stride, 3):
+                out += line[i:i + 3] + b"\xff"
+    return width, height, out
+
+
+def png_write(width, height, rgba):
+    def chunk(tag, body):
+        return struct.pack(">I", len(body)) + tag + body + struct.pack(">I", zlib.crc32(tag + body))
+
+    rows = b"".join(b"\x00" + bytes(rgba[y * width * 4:(y + 1) * width * 4]) for y in range(height))
+    return (b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", struct.pack(">IIBBBBB", width, height, 8, 6, 0, 0, 0))
+            + chunk(b"IDAT", zlib.compress(rows, 9)) + chunk(b"IEND", b""))
+
+
 # --------------------------------------------------------------------------
 # attack speed
 # --------------------------------------------------------------------------
@@ -780,7 +906,8 @@ def base_entry(g, pics, anim, automods, code):
     return dict(
         code=code,
         name=g.base_name(code),
-        img=pics.get(b["invfile"]),
+        # rings, amulets, jewels and charms take their picture from the item type, not from the base
+        img=pics.get(type_row["InvGfx1"] if to_int(type_row["VarInvGfx"], 0) else b["invfile"]),
         kind=kind,
         type=g.type_name(b["type"]),
         tier=tier,
@@ -935,6 +1062,19 @@ PAGE = r"""<!doctype html>
   th { color:var(--dim); }
   td.n { white-space:nowrap; color:var(--white); }
   .empty { padding:40px; color:var(--dim); grid-column:1/-1; text-align:center; }
+  /* background of the cube recipes panel only: change this one value */
+  .wide { --recipes-bg:#000; background:var(--recipes-bg); grid-column:1/-1; padding:20px; text-align:left; color:#f1ead9; }
+  .wide h2 { font-size:22px; font-weight:normal; color:var(--unique); margin:26px 0 0; }
+  .wide table { font-size:18px; margin-top:8px; width:auto; }
+  .wide td, .wide th { padding:6px 14px 6px 0; white-space:nowrap; vertical-align:middle; }
+  .ico { display:inline-block; vertical-align:middle; margin:0 8px 0 4px; }
+  .q-magic { --glow:rgb(20,150,255); }
+  .q-rare { --glow:rgb(255,238,0); }
+  .q-unique { --glow:rgb(176,112,48); }
+  .ico[class*="q-"] img { filter:drop-shadow(0 0 3px var(--glow)) drop-shadow(0 0 3px var(--glow)); }
+  .qw { color:var(--glow); }
+  .qw.q-rare { color:rgb(157 150 0); }
+  img.mini { display:block; height:32px; width:auto; margin:0; image-rendering:pixelated; }
   @media (max-width:1300px) { .wrap { display:block; } main { grid-template-columns:repeat(2, minmax(0, 1fr)); }
                               aside { position:static; padding:16px; border-left:none; min-height:0; border-top:2px solid #b0b0b0; } }
 </style>
@@ -961,9 +1101,10 @@ PAGE = r"""<!doctype html>
 const DATA = /*DATA*/;
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const TABS = [["u", "Unique items"], ["r", "Runewords"], ["b", "Base items"], ["n", "Runes"], ["g", "Gems"]];
+const TABS = [["u", "Unique items"], ["r", "Runewords"], ["b", "Base items"], ["n", "Runes"], ["g", "Gems"],
+              ["c", "Cube recipes"]];
 const BASE_LIST = Object.values(DATA.bases).filter(b => b.listed);
-const SOURCE = { u: DATA.uniques, r: DATA.runewords, b: BASE_LIST, n: DATA.runes, g: DATA.gems };
+const SOURCE = { u: DATA.uniques, r: DATA.runewords, b: BASE_LIST, n: DATA.runes, g: DATA.gems, c: DATA.recipes };
 const SORTS = [["", "Default"], ["req+", "Required level, low first"], ["req-", "Required level, high first"],
                ["str+", "Strength, low first"], ["str-", "Strength, high first"],
                ["dex+", "Dexterity, low first"], ["dex-", "Dexterity, high first"]];
@@ -1039,7 +1180,7 @@ function fill(sel, first, values) {
 function filters() {
   const all = SOURCE[tab], withKind = tab === "u" || tab === "b";
   $("f-kind").hidden = $("f-tier").hidden = !withKind;
-  $("f-type").hidden = tab === "n";
+  $("f-type").hidden = tab === "n" || tab === "c";
   if (withKind) {
     fill($("f-kind"), "All categories", [...new Set(all.map(i => i.kind))].sort());
     fill($("f-tier"), "All tiers", TIERS);
@@ -1048,7 +1189,7 @@ function filters() {
   const set = new Set();
   all.forEach(i => { if (tab === "r") i.types.forEach(t => set.add(t)); else if (i.type && (!kind || i.kind === kind)) set.add(i.type); });
   fill($("f-type"), "All item types", [...set].sort());
-  const canSort = k => k === "" || k.startsWith("req") || withKind;
+  const canSort = k => k === "" || (k.startsWith("req") && tab !== "c") || withKind;
   const keep = $("sort").value;
   $("sort").innerHTML = SORTS.filter(s => canSort(s[0])).map(s => `<option value="${s[0]}">${s[1]}</option>`).join("");
   $("sort").value = canSort(keep) ? keep : "";
@@ -1064,7 +1205,7 @@ function draw() {
     if (tier && i.tier !== tier) return false;
     if (type && !(tab === "r" ? i.types.includes(type) : i.type === type)) return false;
     if (!words.length) return true;
-    const hay = [i.name, i.bc ? DATA.bases[i.bc].name : "", ...(i.runes || []), ...(i.props || []), ...(i.stats || []),
+    const hay = [i.name, i.out || "", i.bc ? DATA.bases[i.bc].name : "", ...(i.runes || []), ...(i.props || []), ...(i.stats || []),
                  ...(i.mods || []), ...(i.weapon || []), ...(i.armor || []), ...(i.shield || [])].join("\n").toLowerCase();
     return words.every(w => hay.includes(w));
   });
@@ -1074,6 +1215,21 @@ function draw() {
     hit = hit.slice().sort((a, b) => dir * (top1(a[key]) - top1(b[key])));
   }
   $("count").textContent = hit.length + " of " + all.length;
+  if (tab === "c" && hit.length) {
+    const icons = DATA.recipeIcons.filter(i => i[1]).sort((a, b) => b[0].length - a[0].length);
+    const find = new RegExp("\\b(?:(magic|rare|unique) )?(" + icons.map(i => i[0]).join("|") + ")", "gi");
+    const pics = text => esc(text).replace(find, (all, quality, word) =>
+      `<span class="ico${quality ? " q-" + quality.toLowerCase() : ""}"><img class="mini" src="${
+        esc(icons.find(i => i[0].toLowerCase() === word.toLowerCase())[1])}" alt=""></span>${
+        quality ? `<span class="qw q-${quality.toLowerCase()}">${quality}</span> ` : ""}${word}`);
+    const tables = [...new Set(hit.map(r => r.group))].map(group => {
+      const rows = hit.filter(r => r.group === group)
+        .map(r => `<tr><td>${pics(r.name)}</td><td>&rarr;</td><td>${pics(r.out)}</td></tr>`).join("");
+      return `<h2>${esc(group)}</h2><table><tr><th>Put into the Horadric Cube</th><th></th><th>Result</th></tr>${rows}</table>`;
+    }).join("");
+    $("list").innerHTML = `<div class="card wide">${DATA.recipeNotes.map(n => `<div>${esc(n)}</div>`).join("")}${tables}</div>`;
+    return;
+  }
   $("list").innerHTML = hit.map(card).join("") || '<div class="empty">Nothing found.</div>';
 }
 
@@ -1129,7 +1285,11 @@ def main():
     runewords = sorted(collect_runewords(g), key=lambda i: (i["req"], i["name"]))
     runes, gems = collect_socketables(g)
 
-    data = json.dumps(dict(uniques=uniques, runewords=runewords, bases=bases, runes=runes, gems=gems),
+    recipes = [dict(name=a, out=b, group=title)
+               for title, rows in (("Sockets", RECIPES_SOCKETS), ("Reroll", RECIPES_REROLL)) for a, b in rows]
+    data = json.dumps(dict(uniques=uniques, runewords=runewords, bases=bases, runes=runes, gems=gems,
+                           recipes=recipes, recipeNotes=RECIPE_NOTES,
+                           recipeIcons=[[word, g.pics.get_cutout(pic)] for word, pic in RECIPE_ICONS]),
                       ensure_ascii=False, separators=(",", ":"))
     (OUT / "index.html").write_text(PAGE.replace("/*DATA*/", data.replace("</", "<\\/")), encoding="utf-8")
 
