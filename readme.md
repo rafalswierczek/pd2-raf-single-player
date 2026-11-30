@@ -26,6 +26,20 @@ Loot filter is vanilla friendly. It's for people who don't like to use it but al
     - **Normal:** Thul (Ral in vanilla)
     - **Nightmare:** Lem (Io in vanilla)
     - **Hell:** Ber (Ist in vanilla)
+- Most weapons have built-in special bonus based on type:
+    | Weapon type | Bonus |
+    |---|---|
+    | Swords | +10% Attack Rating |
+    | Axes and throwing axes | +15% Chance of Open Wounds |
+    | Daggers and throwing knives | +20% Enhanced Damage |
+    | Clubs, hammers and maces | +10% Chance of Crushing Blow |
+    | Polearms | +15% Enhanced Damage |
+    | Spears | +10% Enhanced Damage, +10% Increased Attack Speed |
+    | Javelins | +10% Increased Attack Speed, +10% Chance of Deadly Strike |
+    | Claws | +10% Enhanced Damage, +10% Chance of Deadly Strike |
+    | Amazon spears and javelins | +20% Enhanced Damage |
+    | Bows (also Amazon bows) | +10% Increased Attack Speed, +10% Enhanced Damage |
+    | Crossbows | +20% Chance of Crushing Blow |
 - The biggest change is vanilla Battle Orders. This is to make HC single player gameplay not stupidly hard and extremely long. This BO change would not apply very well to the multiplayer where people have full builds and 99 level 7 days after ladder reset. It works perfect for single player casual HC gameplay.
 
 ## Skills
