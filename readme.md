@@ -19,7 +19,7 @@ Loot filter is vanilla friendly. It's for people who don't like to use it but al
 - No starting items
 - 95% exp penalty on death!
 - More exp required at early levels
-- All monsters have 30% less chance to block
+- All monsters have 30% less chance to block. We all know melee chars suck and casters are OP so this should give your zeal paladin a little space to breathe.
 - Sockets are possible in belts, boots, gloves, rings, and amulets
     - Sockets in rings and amulets work like in weapons (e.g., a ruby socket grants fire damage)
 - The Countess rune drop chance is increased and since HR are very common she is the best source of runes in the game. She can drop up to:
@@ -41,6 +41,30 @@ Loot filter is vanilla friendly. It's for people who don't like to use it but al
     | Bows (also Amazon bows) | +10% Increased Attack Speed, +10% Enhanced Damage |
     | Crossbows | +20% Chance of Crushing Blow |
 - The biggest change is vanilla Battle Orders. This is to make HC single player gameplay not stupidly hard and extremely long. This BO change would not apply very well to the multiplayer where people have full builds and 99 level 7 days after ladder reset. It works perfect for single player casual HC gameplay.
+
+## Stronger act bosses
+
+Andariel, Duriel, Mephisto, Diablo and Baal are harder on every difficulty.
+Uber bosses, map bosses and Diablo Clone are not changed.
+
+All five bosses:
+- +50% Life
+- +40% Attack Speed
+- +40% Cast Speed
+- +50% Movement Speed
+- On Normal and Nightmare they now act as fast as on Hell. No more brain lag.
+
+Each boss also has a new aura (level on Normal / Nightmare / Hell):
+
+| Boss | Aura | Level |
+|---|---|---|
+| Andariel | Defiance | 1 / 10 / 20 |
+| Duriel | Fanaticism | 1 / 5 / 10 |
+| Mephisto | Conviction | 1 / 5 / 10 |
+| Diablo | Holy Fire | 20 / 35 / 50 |
+| Baal | Sanctuary | 8 / 20 / 40 |
+
+Duriel keeps his Holy Freeze aura, so he has two auras now. This should bring you back to oldschool Duriel epic battles :)
 
 ## Skills
 
